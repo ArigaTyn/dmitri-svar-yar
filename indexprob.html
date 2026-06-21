@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>DMITRISVARYAR — Сварка аргоном</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz@14..32&display=swap" rel="stylesheet">
+    <style>
+        /* ===== ПЕРЕМЕННЫЕ ТЕМ ===== */
+        :root {
+            --bg-primary: #0b0f1c;
+            --bg-secondary: #0e1424;
+            --bg-card: #121a2b;
+            --text-primary: #e8e8e8;
+            --text-secondary: #9aa5c9;
+            --border-color: #1f2a44;
+            --header-bg: #070a14;
+            --hero-bg: #0b1a2e;
+            --accent: #f0b429;
+            --shadow-light: rgba(0,0,0,0.3);
+        }
+
+        /* ===== СВЕТЛАЯ ТЕМА (МЯГКАЯ, НЕ БЕЛАЯ) ===== */
+        body.light-theme {
+            --bg-primary: #e8edf5;
+            --bg-secondary: #f0f3f8;
+            --bg-card: #f8faff;
+            --text-primary: #1a1f2e;
+            --text-secondary: #4a5268;
+            --border-color: #c8d0dd;
+            --header-bg: #ffffff;
+            --hero-bg: #d4e0ee;
+            --shadow-light: rgba(0,0,0,0.08);
+        }
+
+        /* ===== БАЗА ===== */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            transition: background 0.5s ease, color 0.5s ease;
+        }
+        .container {
+            max-width: 1140px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* ===== ШАПКА (С КНОПКАМИ) ===== */
+        header {
+            background: var(--header-bg);
+            padding: 18px 0;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            border-bottom: 1px solid var(--border-color);
+            transition: background 0.5s ease, border-color 0.5s ease;
+        }
+        .header-inner {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .logo {
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--accent);
+        }
+        .logo span {
+            color: var(--text-primary);
+            font-weight: 300;
+            transition: color 0.5s ease;
+        }
+        nav {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        nav a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 15px;
+            transition: 0.3s;
+            border-bottom: 2px solid transparent;
+            padding-bottom: 4px;
+        }
+        nav a:hover {
+            color: var(--accent);
+            border-bottom-color: var(--accent);
+        }
+
+        /* ===== КНОПКА ЗВОНКА (ВОЗВРАЩЕНА) ===== */
+        .call-wrapper {
+            display: flex;
+            align-items: center;
+            position: relative;
+        }
+        .call-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 44px;
+            height: 44px;
+            background: #2a8cff;
+            border-radius: 50%;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 20px rgba(42, 140, 255, 0.2);
+            border: none;
+            cursor: pointer;
+            color: #fff;
+        }
+        .call-btn svg {
+            width: 22px;
+            height: 22px;
+            fill: #fff;
+        }
+        .call-btn:hover {
+            animation: phoneKick 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+            box-shadow: 0 0 40px rgba(42, 140, 255, 0.5);
+        }
+        @keyframes phoneKick {
+            0% { transform: rotate(0deg) scale(1); }
+            20% { transform: rotate(10deg) scale(1.1); }
+            40% { transform: rotate(-10deg) scale(1.15); }
+            60% { transform: rotate(5deg) scale(1.1); }
+            80% { transform: rotate(-3deg) scale(1.05); }
+            100% { transform: rotate(0deg) scale(1); }
+        }
+        .call-number {
+            position: absolute;
+            right: 54px;
+            background: var(--bg-card);
+            color: var(--text-primary);
+            padding: 6px 16px 6px 20px;
+            border-radius: 30px;
+            font-size: 14px;
+            font-weight: 500;
+            white-space: nowrap;
+            border: 1px solid var(--border-color);
+            opacity: 0;
+            transform: translateX(12px) scale(0.95);
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            pointer-events: none;
+            z-index: 1;
+        }
+        .call-wrapper:hover .call-number {
+            opacity: 1;
+            transform: translateX(0px) scale(1);
+        }
+        @media (max-width: 700px) {
+            .call-number { display: none; }
+            .call-btn { width: 40px; height: 40px; }
+            .call-btn svg { width: 20px; height: 20px; }
+        }
+
+        /* ===== НЕОМОРФНЫЙ ПЕРЕКЛЮЧАТЕЛЬ ТЕМЫ ===== */
+        .theme-toggle-wrapper {
+            display: flex;
+            align-items: center;
+            margin-left: 4px;
+        }
+        .theme-toggle {
+            width: 60px;
+            height: 32px;
+            background: linear-gradient(135deg, #87CEEB, #A8D8EA);
+            border-radius: 32px;
+            position: relative;
+            cursor: pointer;
+            transition: background 0.5s ease;
+            box-shadow: inset 0 2px 8px rgba(0,0,0,0.15), 0 4px 12px rgba(0,0,0,0.1);
+            border: none;
+            padding: 0;
+            flex-shrink: 0;
+        }
+        .theme-toggle.night {
+            background: linear-gradient(135deg, #1a1a3e, #2d1b4e);
+        }
+        .theme-toggle .toggle-slider {
+            width: 24px;
+            height: 24px;
+            background: #f9d71c;
+            border-radius: 50%;
+            position: absolute;
+            top: 4px;
+            left: 4px;
+            transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 2px 12px rgba(249, 215, 28, 0.5), inset 0 -2px 6px rgba(0,0,0,0.1);
+        }
+        .theme-toggle.night .toggle-slider {
+            left: 32px;
+            background: #e8e8f0;
+            box-shadow: 0 2px 16px rgba(200, 200, 255, 0.3), inset 0 -2px 6px rgba(0,0,0,0.1);
+        }
+        .theme-toggle .icon-sun,
+        .theme-toggle .icon-moon {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 13px;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+            line-height: 1;
+        }
+        .theme-toggle .icon-sun { left: 7px; opacity: 1; }
+        .theme-toggle .icon-moon { right: 7px; opacity: 0.4; }
+        .theme-toggle.night .icon-sun { opacity: 0.3; }
+        .theme-toggle.night .icon-moon { opacity: 1; }
+
+        /* ===== СЕКЦИИ ===== */
+        section { padding: 70px 0; transition: background 0.5s ease; }
+        h2 {
+            font-size: 34px;
+            margin-bottom: 20px;
+            font-weight: 600;
+            letter-spacing: -0.5px;
+            color: var(--text-primary);
+            transition: color 0.5s ease;
+        }
+        .section-sub {
+            font-size: 18px;
+            color: var(--text-secondary);
+            margin-bottom: 40px;
+            transition: color 0.5s ease;
+        }
+        .gold { color: var(--accent); }
+
+        /* ===== HERO ===== */
+        .hero {
+            position: relative;
+            background: var(--hero-bg);
+            padding: 100px 0 90px;
+            text-align: center;
+            overflow: hidden;
+            border-bottom: 1px solid var(--border-color);
+            transition: background 0.5s ease, border-color 0.5s ease;
+        }
+        .hero-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, var(--hero-bg) 0%, #1a3a5c 40%, #2a5a7c 70%, var(--hero-bg) 100%);
+            background-size: 400% 400%;
+            animation: gradientMove 12s ease infinite;
+            z-index: 1;
+            transition: background 0.5s ease;
+        }
+        body.light-theme .hero-bg {
+            background: linear-gradient(135deg, #d4e4f7 0%, #b8d0e8 40%, #a0c0e0 70%, #d4e4f7 100%);
+        }
+        @keyframes gradientMove {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        .hero-image {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('https://00.img.avito.st/image/1/1.asj_Pra5xiHJiUQspw8pzw-dwCtLHdCjRp3EJUOXzCM.OZYhDKhTUoMoXJYjkV-wQmcERlZjIrIT7Y27-J0SbYk?cqp=2.TSzMy-m0u9ojo94xoNTr4TIkcUBjMu1L_y5Z6Lr-VHA-3xfoRpsvf1jN4IBF36LEO13sxOCjYv9KRoXzpmAFvKTQ') center/cover no-repeat;
+            opacity: 0.2;
+            z-index: 2;
+            mix-blend-mode: overlay;
+        }
+        .hero-content {
+            position: relative;
+            z-index: 3;
+            color: var(--text-primary);
+        }
+        .hero-content h1 { font-size: 52px; font-weight: 700; line-height: 1.2; margin-bottom: 20px; }
+        .hero-content p {
+            font-size: 20px;
+            max-width: 700px;
+            margin: 0 auto 32px;
+            color: var(--text-secondary);
+        }
+        .btn {
+            display: inline-block;
+            background: var(--accent);
+            color: #0b0f1c;
+            font-weight: 600;
+            padding: 14px 42px;
+            border-radius: 40px;
+            text-decoration: none;
+            font-size: 18px;
+            transition: 0.2s;
+            border: none;
+            cursor: pointer;
+        }
+        .btn:hover { background: #d49a1f; transform: scale(1.02); }
+
+        /* ===== УСЛУГИ ===== */
+        #services { background: var(--bg-primary); }
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 30px;
+            margin-top: 20px;
+        }
+        .service-item {
+            background: var(--bg-card);
+            padding: 30px 20px;
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            text-align: center;
+            transition: background 0.5s ease, border-color 0.5s ease, transform 0.2s;
+        }
+        .service-item:hover {
+            transform: translateY(-6px);
+            border-color: var(--accent);
+            box-shadow: 0 0 20px rgba(240, 180, 41, 0.1);
+        }
+        .service-item h3 { font-size: 22px; margin: 10px 0 8px; color: var(--text-primary); }
+        .service-item p { color: var(--text-secondary); }
+        .service-item .emoji-big { font-size: 44px; }
+
+        /* ===== О МАСТЕРЕ (БЕЗ КАРТИНКИ) ===== */
+        #about { background: var(--bg-secondary); }
+        .about-grid { display: grid; grid-template-columns: 1fr; gap: 20px; }
+        .about-text p {
+            color: var(--text-secondary);
+            margin-bottom: 16px;
+            font-size: 17px;
+        }
+        .about-text strong { color: var(--accent); }
+        .about-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-top: 20px;
+        }
+        .stat-item {
+            background: var(--bg-card);
+            padding: 20px 16px;
+            border-radius: 16px;
+            text-align: center;
+            border: 1px solid var(--border-color);
+            transition: background 0.5s ease, border-color 0.5s ease;
+        }
+        .stat-item .stat-number { font-size: 36px; font-weight: 700; color: var(--accent); }
+        .stat-item .stat-label { font-size: 14px; color: var(--text-secondary); margin-top: 4px; }
+
+        /* ===== ПОРТФОЛИО (БЕЗ КАРТИНОК) ===== */
+        #portfolio { background: var(--bg-primary); }
+        .portfolio-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 25px;
+        }
+        .portfolio-card {
+            background: var(--bg-card);
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+            padding: 16px 20px 20px;
+            text-align: center;
+            transition: background 0.5s ease, border-color 0.5s ease;
+        }
+        .portfolio-card:hover { border-color: var(--accent); }
+        .portfolio-card .card-body h4 { font-size: 18px; color: var(--text-primary); }
+        .portfolio-card .card-body p { color: var(--text-secondary); font-size: 14px; margin-top: 4px; }
+        .portfolio-card .img-placeholder {
+            width: 100%;
+            height: 180px;
+            background: var(--bg-primary);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+            font-size: 14px;
+            border: 2px dashed var(--border-color);
+            margin-bottom: 12px;
+            transition: background 0.5s ease, border-color 0.5s ease;
+        }
+
+        /* ===== ОТЗЫВЫ ===== */
+        #reviews { background: var(--bg-secondary); }
+        .reviews-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+        .reviews-header .rating-badge {
+            background: var(--bg-card);
+            padding: 8px 20px;
+            border-radius: 40px;
+            border: 1px solid var(--accent);
+            color: var(--accent);
+            font-size: 15px;
+            transition: background 0.5s ease, border-color 0.5s ease;
+        }
+        .reviews-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 30px;
+            margin-top: 20px;
+        }
+        .review-item {
+            background: var(--bg-card);
+            padding: 24px 22px;
+            border-radius: 16px;
+            border-left: 5px solid var(--accent);
+            border: 1px solid var(--border-color);
+            transition: background 0.5s ease, border-color 0.5s ease;
+        }
+        .review-item .stars { color: var(--accent); font-size: 20px; letter-spacing: 4px; margin-bottom: 8px; }
+        .review-item p { color: var(--text-secondary); font-style: italic; }
+        .review-item .review-author { font-weight: 600; margin-top: 14px; color: var(--accent); }
+
+        .avito-btn-wrap { text-align: center; margin: 30px 0 10px; }
+        .avito-btn {
+    display: inline-flex;        /* вместо flex — чтобы не растягивался */
+    align-items: center;
+    gap: 12px;
+    background: #1b8c3e;
+    color: #fff;
+    font-size: 20px;
+    font-weight: 600;
+    padding: 16px 40px;
+    border-radius: 60px;
+    text-decoration: none;
+    transition: 0.2s;
+    box-shadow: 0 0 30px rgba(27, 140, 62, 0.25);
+    /* Убрал width:100% — теперь кнопка компактная */
+}
+        .avito-btn:hover { background: #147a33; transform: scale(1.04); }
+
+        /* ===== КОНТАКТЫ ===== */
+        #contacts {
+            background: var(--bg-primary);
+            text-align: center;
+            padding: 80px 0 50px;
+            border-top: 1px solid var(--border-color);
+            transition: background 0.5s ease, border-color 0.5s ease;
+        }
+        .telegram-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 16px;
+            background: #2a8cff;
+            color: #fff;
+            font-size: 24px;
+            font-weight: 600;
+            padding: 18px 48px;
+            border-radius: 60px;
+            text-decoration: none;
+            transition: 0.2s;
+            box-shadow: 0 0 30px rgba(42, 140, 255, 0.3);
+        }
+        .telegram-btn:hover { background: #1a7ae0; transform: scale(1.05); }
+        .telegram-btn svg { width: 36px; height: 36px; fill: #fff; }
+
+        .address-block {
+            margin-top: 50px;
+            padding-top: 30px;
+            border-top: 1px solid var(--border-color);
+            transition: border-color 0.5s ease;
+        }
+        .address-block .address-text { font-size: 20px; color: var(--text-primary); }
+        .address-block .address-text strong { color: var(--accent); }
+        .address-block .address-note { color: var(--text-secondary); font-size: 15px; }
+
+        .map-wrapper {
+            margin-top: 30px;
+            border-radius: 20px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+            transition: border-color 0.5s ease;
+        }
+        .map-wrapper iframe { width: 100%; height: 300px; border: 0; display: block; }
+
+        /* ===== ПЛАВАЮЩАЯ ТЕЛЕГА ===== */
+        .float-telegram {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 999;
+            background: #2a8cff;
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 6px 30px rgba(42, 140, 255, 0.5);
+            transition: 0.3s;
+            text-decoration: none;
+        }
+        .float-telegram:hover { transform: scale(1.12); }
+        .float-telegram svg { width: 34px; height: 34px; fill: #fff; }
+        .float-telegram .tooltip {
+            display: none;
+            position: absolute;
+            right: 74px;
+            background: var(--bg-card);
+            color: var(--text-primary);
+            padding: 8px 16px;
+            border-radius: 30px;
+            font-size: 14px;
+            white-space: nowrap;
+            border: 1px solid var(--border-color);
+        }
+        .float-telegram:hover .tooltip { display: block; }
+
+        footer {
+            background: var(--header-bg);
+            color: var(--text-secondary);
+            text-align: center;
+            padding: 28px 0;
+            font-size: 14px;
+            border-top: 1px solid var(--border-color);
+            transition: background 0.5s ease, color 0.5s ease, border-color 0.5s ease;
+        }
+
+        /* ===== АДАПТИВ ===== */
+        @media (max-width: 700px) {
+            .header-inner { flex-direction: column; gap: 12px; }
+            nav { justify-content: center; }
+            .theme-toggle-wrapper { margin-left: 0; }
+            .hero-content h1 { font-size: 34px; }
+            h2 { font-size: 28px; }
+            .telegram-btn { font-size: 18px; padding: 14px 28px; }
+            .telegram-btn svg { width: 28px; height: 28px; }
+            .avito-btn { font-size: 16px; padding: 12px 28px; }
+            .about-stats { grid-template-columns: 1fr 1fr; }
+            .address-block .address-text { font-size: 17px; }
+            .map-wrapper iframe { height: 200px; }
+            .reviews-header { flex-direction: column; gap: 12px; align-items: stretch; text-align: center; }
+            .float-telegram { width: 56px; height: 56px; bottom: 20px; right: 20px; }
+            .float-telegram svg { width: 28px; height: 28px; }
+            .float-telegram .tooltip { display: none !important; }
+        }
+        @media (max-width: 480px) { .about-stats { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="container header-inner">
+        <div class="logo">DMITRI<span>SVARYAR</span></div>
+        <nav>
+            <a href="#services">Услуги</a>
+            <a href="#about">О мастере</a>
+            <a href="#portfolio">Портфолио</a>
+            <a href="#reviews">Отзывы</a>
+            <a href="#contacts">Контакты</a>
+
+            <!-- КНОПКА ЗВОНКА (ВЕРНУЛ) -->
+            <div class="call-wrapper">
+                <a href="tel:+79106635086" class="call-btn" aria-label="Позвонить">
+                    <svg viewBox="0 0 24 24"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
+                    <span class="call-number">+7 (910) 663-50-86</span>
+                </a>
+            </div>
+
+            <!-- ПЕРЕКЛЮЧАТЕЛЬ ТЕМЫ -->
+            <div class="theme-toggle-wrapper">
+                <button class="theme-toggle" id="themeToggle" aria-label="Переключить тему">
+                    <span class="icon-sun">☀️</span>
+                    <span class="icon-moon">🌙</span>
+                    <span class="toggle-slider"></span>
+                </button>
+            </div>
+        </nav>
+    </div>
+</header>
+
+<!-- ===== HERO ===== -->
+<section class="hero" id="home">
+    <div class="hero-bg"></div>
+    <div class="hero-image"></div>
+    <div class="container hero-content">
+        <h1>Сварка цветных металлов <br><span class="gold">под аргоном</span></h1>
+        <p>Алюминий, медь, титан, нержавейка — качество, которое видно сразу. Работаем в Ярославле.</p>
+        <a href="#contacts" class="btn">Обсудить стоимость</a>
+    </div>
+</section>
+
+<!-- ===== УСЛУГИ ===== -->
+<section id="services">
+    <div class="container">
+        <h2>Что я делаю</h2>
+        <p class="section-sub">Виды сварки и ремонта, с которыми справляюсь на все 100%</p>
+        <div class="services-grid">
+            <div class="service-item"><div class="emoji-big">⚡</div><h3>Аргонодуговая</h3><p>TIG-сварка, идеальный шов.</p></div>
+            <div class="service-item"><div class="emoji-big">🔩</div><h3>Алюминий</h3><p>Ремонт и изготовление конструкций.</p></div>
+            <div class="service-item"><div class="emoji-big">🟡</div><h3>Медь &amp; чугун</h3><p>Сварка медных сплавов и чугуна.</p></div>
+            <div class="service-item"><div class="emoji-big">🔘</div><h3>Титан &amp; нерж</h3><p>Сварка титана и нержавейки.</p></div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== О МАСТЕРЕ (БЕЗ КАРТИНКИ) ===== -->
+<section id="about">
+    <div class="container">
+        <h2>О мастере</h2>
+        <p class="section-sub">Больше 25 лет в деле — качество, проверенное временем</p>
+        <div class="about-grid">
+            <div class="about-text">
+                <p><strong>Сварщик с опытом работы более 25 лет.</strong></p>
+                <p>Выполняет сварочные работы цветных металлов: <strong>алюминий, медь, чугун, нержавейка, бронза, титан, магний и разные сплавы!</strong></p>
+                <p>Ремонт и восстановление алюминиевых деталей любой толщины, поднятие и усиление транцев алюминиевых лодок, легкосплавных дисков, блоков двигателей, теплообменников, изготовление баков из нержавеющей стали для бани, изготовление изделий из нержавеющей стали и алюминия по чертежам заказчика!</p>
+                <p><strong>Выезд только обсуждать лично.</strong></p>
+                <div class="about-stats">
+                    <div class="stat-item"><div class="stat-number">25+</div><div class="stat-label">лет опыта</div></div>
+                    <div class="stat-item"><div class="stat-number">15+</div><div class="stat-label">видов металлов</div></div>
+                    <div class="stat-item"><div class="stat-number">100%</div><div class="stat-label">качество</div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== ПОРТФОЛИО (БЕЗ КАРТИНОК, ПЛЕЙСХОЛДЕРЫ) ===== -->
+<section id="portfolio">
+    <div class="container">
+        <h2>Примеры работ</h2>
+        <p class="section-sub">Реальные проекты, которые я делал для клиентов</p>
+        <div class="portfolio-grid">
+            <div class="portfolio-card">
+                <div class="img-placeholder">📸 Ваше фото</div>
+                <div class="card-body"><h4>Название работы</h4><p>Описание работы</p></div>
+            </div>
+            <div class="portfolio-card">
+                <div class="img-placeholder">📸 Ваше фото</div>
+                <div class="card-body"><h4>Название работы</h4><p>Описание работы</p></div>
+            </div>
+            <div class="portfolio-card">
+                <div class="img-placeholder">📸 Ваше фото</div>
+                <div class="card-body"><h4>Название работы</h4><p>Описание работы</p></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== ОТЗЫВЫ ===== -->
+<section id="reviews">
+    <div class="container">
+        <div class="reviews-header">
+            <h2 style="margin-bottom:0;">Что говорят клиенты</h2>
+            <div class="rating-badge">⭐ 5.0 • 100+ отзывов</div>
+        </div>
+        <p class="section-sub">Реальные отзывы с чистой совестью</p>
+
+        <!-- КНОПКА АВИТО (ТЕПЕРЬ НЕ РАЗРАСТАЕТСЯ) -->
+        <div class="avito-btn-wrap">
+            <a href="https://www.avito.ru/yaroslavl/predlozheniya_uslug/argon-_yaroslavl_zavolga_svarka_tsvetnyh_metallov_2017768393?context=H4sIAAAAAAAA_wE_AMD_YToyOntzOjEzOiJsb2NhbFByaW9yaXR5IjtiOjA7czoxOiJ4IjtzOjE2OiJYbUxFamVZNzdPb09vakJjIjt9wDdSnD8AAAA" target="_blank" class="avito-btn">
+                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="12" cy="12" r="10" fill="none" stroke="#fff" stroke-width="2"/>
+                    <path d="M8 12l3 3 6-7" stroke="#fff" stroke-width="2" fill="none"/>
+                </svg>
+                Смотреть на Авито
+            </a>
+        </div>
+
+        <!-- ОТЗЫВЫ С ПОЛНЫМ ТЕКСТОМ -->
+        <div class="reviews-grid">
+            <div class="review-item">
+                <div class="stars">⭐⭐⭐⭐⭐</div>
+                <p>«Мастер сделал все качественно, помимо отверстия которое я видел и просил заварить, сделал опрессовку (трубка кондиционера) и собственно говоря заварил не одно а несколько по цене одной, приезжал не в первый раз, Человек всегда идёт на уступки»</p>
+                <div class="review-author">— Андрей</div>
+            </div>
+            <div class="review-item">
+                <div class="stars">⭐⭐⭐⭐⭐</div>
+                <p>«Отличный мастер. Договорились, блок привезли услуга оказана. Быстро оперативно и дешево, а главное качественно. Всем рекомендую данного мастера!»</p>
+                <div class="review-author">— Авторес</div>
+            </div>
+            <div class="review-item">
+                <div class="stars">⭐⭐⭐⭐⭐</div>
+                <p>«Профессионал своего дела, решил поставленную задачу на высшем уровне.⭐⭐⭐⭐⭐»</p>
+                <div class="review-author">— Юрий</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== КОНТАКТЫ ===== -->
+<section id="contacts">
+    <div class="container">
+        <h2>Свяжитесь со мной</h2>
+        <p class="section-sub">Нажмите на кнопку, чтобы написать в Telegram</p>
+        <a href="https://web.telegram.org/" target="_blank" class="telegram-btn">
+            <svg viewBox="0 0 24 24"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
+            Написать в Telegram
+        </a>
+        <div class="address-block">
+            <p class="address-text">📍 <strong>Ярославская обл., Ярославль, ул. Сахарова, 29Е</strong></p>
+            <p class="address-note">р-н Заволжский</p>
+            <p class="address-note" style="margin-top:8px;">🕐 Работаю по предварительной договорённости</p>
+            <div class="map-wrapper">
+                <iframe src="https://yandex.ru/map-widget/v1/?um=constructor%3A1a2b3c4d5e6f7g8h9i0j&source=constructor" allowfullscreen loading="lazy"></iframe>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ===== ПЛАВАЮЩАЯ ТЕЛЕГА ===== -->
+<a href="https://web.telegram.org/" target="_blank" class="float-telegram" aria-label="Написать в Telegram">
+    <svg viewBox="0 0 24 24"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
+    <span class="tooltip">Написать в Telegram</span>
+</a>
+
+<footer>
+    <div class="container"><p>© 2026 DMITRISVARYAR — Сварка цветных металлов под аргоном</p></div>
+</footer>
+
+<script>
+    const toggle = document.getElementById('themeToggle');
+    const body = document.body;
+    const savedTheme = localStorage.getItem('theme');
+    if (savedTheme === 'light') {
+        body.classList.add('light-theme');
+        toggle.classList.add('night');
+    }
+    toggle.addEventListener('click', () => {
+        body.classList.toggle('light-theme');
+        toggle.classList.toggle('night');
+        localStorage.setItem('theme', body.classList.contains('light-theme') ? 'light' : 'dark');
+    });
+</script>
+
+</body>
+</html>
